@@ -15,6 +15,17 @@ Aplikacja umożliwiająca sortowanie zbiorów danych za pomocą różnych algory
 mvn clean compile
 ```
 
+## Dokumentacja kodu
+
+Dokumentacja Javadoc generuje się automatycznie przy każdym budowaniu paczki:
+
+```bash
+mvn package
+```
+
+Otwórz `target/site/apidocs/index.html`. Dokumentacja z buildów na GitHubie jest dostępna
+jako artefakt `javadoc` w zakładce *Actions*.
+
 ## Sortowanie w terminalu
 
 ```bash
