@@ -1,13 +1,12 @@
 package pl.put.poznan.transformer.logic;
 
-import org.junit.jupiter.api.Test;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests every sorting algorithm must pass. Each algorithm gets a subclass that only says which
@@ -73,5 +72,12 @@ abstract class SortAlgorithmContractTest {
         expected.sort(Comparator.naturalOrder());
 
         assertEquals(expected, sorted(input, Comparator.naturalOrder()));
+    }
+
+    @Test
+    void sortsTextInDescendingOrder() {
+        assertEquals( List.of("ma", "kot", "kot", "ala", "Zebra"),
+            sorted( List.of("kot", "ma", "ala", "Zebra", "kot"),
+                Comparator.<String>naturalOrder().reversed()));
     }
 }
