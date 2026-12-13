@@ -11,6 +11,9 @@ public final class AlgorithmRegistry<T> {
     public static <T> AlgorithmRegistry<T> standard() {
         AlgorithmRegistry<T> registry = new AlgorithmRegistry<>();
         registry.register(BubbleSort.NAME, new BubbleSort<>());
+        registry.register(SelectionSort.NAME, new SelectionSort<>());
+        registry.register(InsertionSort.NAME, new InsertionSort<>());
+        registry.register(MergeSort.NAME, new MergeSort<>());
         return registry;
     }
 
