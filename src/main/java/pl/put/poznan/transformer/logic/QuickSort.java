@@ -19,26 +19,34 @@ public final class QuickSort<T> implements SortAlgorithm<T> {
     }
 
     private void quickSort(List<T> data, int low, int high, Comparator<? super T> comparator) {
-        if (low >= high) {
-            return;
-        }
-        int pivotIndex = partition(data, low, high, comparator);
-        quickSort(data, low, pivotIndex - 1, comparator);
-        quickSort(data, pivotIndex + 1, high, comparator);
-    }
+        while (low < high) {
+            T pivot = data.get(low + (high - low) / 2);
+            int equalStart = low;
+            int current = low;
+            int equalEnd = high;
 
-    private int partition(List<T> data, int low, int high, Comparator<? super T> comparator) {
-        int mid = low + (high - low) / 2;
-        Collections.swap(data, mid, high);
-        T pivot = data.get(high);
-        int i = low;
-        for (int j = low; j < high; j++) {
-            if (comparator.compare(data.get(j), pivot) <= 0) {
-                Collections.swap(data, i, j);
-                i++;
+            while (current <= equalEnd) {
+                int comparison = comparator.compare(data.get(current), pivot);
+                if (comparison < 0) {
+                    Collections.swap(data, equalStart, current);
+                    equalStart++;
+                    current++;
+                } else if (comparison > 0) {
+                    Collections.swap(data, current, equalEnd);
+                    equalEnd--;
+                } else {
+                    current++;
+                }
+            }
+
+            // Recurse on the smaller partition to keep stack usage logarithmic.
+            if (equalStart - low < high - equalEnd) {
+                quickSort(data, low, equalStart - 1, comparator);
+                low = equalEnd + 1;
+            } else {
+                quickSort(data, equalEnd + 1, high, comparator);
+                high = equalStart - 1;
             }
         }
-        Collections.swap(data, i, high);
-        return i;
     }
 }

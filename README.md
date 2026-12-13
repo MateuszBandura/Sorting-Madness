@@ -42,13 +42,14 @@ W drugim terminalu pobierz nazwy dostępnych algorytmów:
 curl -fsS http://localhost:8080/sort/algorithms
 ```
 
-Wybierz algorytmy parametrem `algorithm`. Kilka algorytmów podaj po przecinku
+Parametrem `algorithm` wybierz od jednego do wszystkich dostępnych algorytmów.
+Kilka algorytmów podaj po przecinku
 (`algorithm=bubble-sort,quick-sort`) albo powtarzając parametr:
 
 ```bash
 curl -fsS -H 'Content-Type: application/json' \
   -d '[10,2,2,-1]' \
-  'http://localhost:8080/sort/numbers?algorithm=bubble-sort&order=ASCENDING'
+  'http://localhost:8080/sort/numbers?algorithm=bubble-sort,quick-sort&order=ASCENDING'
 ```
 
 Dla napisów użyj endpointu `/sort/text`:
@@ -62,11 +63,15 @@ curl -fsS -H 'Content-Type: application/json' \
 Odpowiedź to lista z jednym wynikiem na każdy wybrany algorytm, w kolejności z żądania:
 
 ```json
-[{"algorithm":"bubble-sort","data":[10,2,2,-1],"order":"DESCENDING","timeMillis":0.042}]
+[
+  {"algorithm":"bubble-sort","data":[-1,2,2,10],"order":"ASCENDING","timeMillis":0.042},
+  {"algorithm":"quick-sort","data":[-1,2,2,10],"order":"ASCENDING","timeMillis":0.019}
+]
 ```
 
-`data` to posortowana lista, a `timeMillis` to czas sortowania w milisekundach.
-Domyślny kierunek to `ASCENDING`. Pusty zbiór danych, nieznany algorytm albo algorytm
-wybrany dwa razy zwracają HTTP 400 z polem `error`.
+`data` to posortowana lista, a `timeMillis` to czas sortowania w milisekundach, mierzony po
+skopiowaniu danych dla danego algorytmu. Domyślny kierunek to `ASCENDING`.
+Pusty zbiór danych, brak wyboru, nieznany algorytm albo algorytm wybrany dwa razy
+zwracają HTTP 400 z polem `error`.
 
 Testy uruchomisz poleceniem `mvn test`.
