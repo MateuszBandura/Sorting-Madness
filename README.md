@@ -54,22 +54,29 @@ W drugim terminalu pobierz nazwy dostępnych algorytmów:
 curl -fsS http://localhost:8080/sort/algorithms
 ```
 
-Parametrem `algorithm` wybierz od jednego do wszystkich dostępnych algorytmów.
-Kilka algorytmów podaj po przecinku
-(`algorithm=bubble-sort,quick-sort`) albo powtarzając parametr:
+Dane i wszystkie parametry wysyłasz w treści żądania jako JSON:
+
+| Pole | Opis |
+|---|---|
+| `data` | lista elementów do posortowania (niepusta) |
+| `algorithms` | od jednego do wszystkich dostępnych algorytmów, bez powtórzeń |
+| `order` | `ASCENDING` (domyślnie) albo `DESCENDING` |
+| `stepLimit` | opcjonalny limit kroków każdego algorytmu (patrz [Limit kroków](#limit-kroków)) |
+
+Liczby sortuje endpoint `/sort/numbers`:
 
 ```bash
 curl -fsS -H 'Content-Type: application/json' \
-  -d '[10,2,2,-1]' \
-  'http://localhost:8080/sort/numbers?algorithm=bubble-sort,quick-sort&order=ASCENDING'
+  -d '{"data": [10, 2, 2, -1], "algorithms": ["bubble-sort", "quick-sort"]}' \
+  http://localhost:8080/sort/numbers
 ```
 
-Dla napisów użyj endpointu `/sort/text`:
+Napisy sortuje leksykograficznie endpoint `/sort/text`:
 
 ```bash
 curl -fsS -H 'Content-Type: application/json' \
-  -d '["kot","ala","kot"]' \
-  'http://localhost:8080/sort/text?algorithm=bubble-sort&order=DESCENDING'
+  -d '{"data": ["kot", "ala", "kot"], "algorithms": ["merge-sort"], "order": "DESCENDING"}' \
+  http://localhost:8080/sort/text
 ```
 
 Odpowiedź to lista z jednym wynikiem na każdy wybrany algorytm, w kolejności z żądania:
@@ -83,15 +90,15 @@ Odpowiedź to lista z jednym wynikiem na każdy wybrany algorytm, w kolejności 
 
 `data` to stan listy po zakończeniu obliczeń, a `timeMillis` to czas sortowania w milisekundach, mierzony po
 skopiowaniu danych dla danego algorytmu. Domyślny kierunek to `ASCENDING`.
-Pusty zbiór danych, brak wyboru, nieznany algorytm albo algorytm wybrany dwa razy
-zwracają HTTP 400 z polem `error`.
+Pusty zbiór danych, brak wyboru, nieznany algorytm, algorytm wybrany dwa razy
+oraz treść, która nie jest poprawnym JSON-em, zwracają HTTP 400 z polem `error`.
 
 Testy uruchomisz poleceniem `mvn test`.
 
 ## Limit kroków
 
 W konsoli podaj limit po wyborze kierunku. W REST oba endpointy sortowania
-przyjmują opcjonalny parametr całkowity `stepLimit`. Brak limitu, zero i liczby
+przyjmują w treści żądania opcjonalne pole całkowite `stepLimit`. Brak limitu, zero i liczby
 ujemne oznaczają pełne sortowanie. Każdy algorytm ma własny licznik i kończy
 pracę po osiągnięciu limitu lub po wykonaniu wszystkich kroków.
 
@@ -110,8 +117,8 @@ Liczba porównań w jednym kroku zależy od algorytmu i danych.
 
 ```bash
 curl -fsS -H 'Content-Type: application/json' \
-  -d '[4,1,3,2]' \
-  'http://localhost:8080/sort/numbers?algorithm=bubble-sort,merge-sort&stepLimit=1'
+  -d '{"data": [4, 1, 3, 2], "algorithms": ["bubble-sort", "merge-sort"], "stepLimit": 1}' \
+  http://localhost:8080/sort/numbers
 ```
 
 Po jednym kroku Bubble Sort zwróci `[1,3,2,4]`, a Merge Sort `[1,4,3,2]`.
