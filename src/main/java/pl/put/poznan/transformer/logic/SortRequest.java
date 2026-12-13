@@ -28,11 +28,14 @@ public final class SortRequest<T> {
      * @param data       elements to sort; must not be empty
      * @param order      sort direction
      * @throws IllegalArgumentException if no algorithm is selected, a name is blank or repeated,
-     *                                  or there is no data to sort
-     * @throws NullPointerException     if an argument, an algorithm name or a data element is {@code null}
+     *                                  or the data is empty or contains {@code null}
+     * @throws NullPointerException     if an argument or an algorithm name is {@code null}
      */
     public SortRequest(List<String> algorithms, List<T> data, SortOrder order) {
         this.algorithms = List.copyOf(algorithms);
+        if (data.stream().anyMatch(Objects::isNull)) {
+            throw new IllegalArgumentException("Data must not contain null elements");
+        }
         this.data = List.copyOf(data);
         this.order = Objects.requireNonNull(order, "order");
 

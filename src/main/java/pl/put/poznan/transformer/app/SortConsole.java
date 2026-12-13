@@ -91,7 +91,7 @@ final class SortConsole {
         }
 
         SortRequest<T> request = new SortRequest<>(selected, data, order);
-        for (SortResult<T> result : new SortService<>(registry).sort(request, Comparator.naturalOrder())) {
+        for (SortResult<T> result : new SortService<>(registry).sort(request)) {
             System.out.printf("%s (%.3f ms): %s%n", result.getAlgorithm(), result.getTimeMillis(), result.getData());
         }
     }

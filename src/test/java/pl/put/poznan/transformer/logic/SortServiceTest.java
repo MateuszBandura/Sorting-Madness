@@ -71,16 +71,32 @@ class SortServiceTest {
         registry.register("first", first);
         registry.register("second", second);
 
-        new SortService<>(registry).sort(request(List.of("first", "second"), SortOrder.ASCENDING), NATURAL);
+        new SortService<>(registry).sort(request(List.of("first", "second"), SortOrder.ASCENDING));
 
         assertEquals(List.of(List.of(3, 1, 2)), first.inputs);
         assertEquals(List.of(List.of(3, 1, 2)), second.inputs);
     }
 
     @Test
+    void sortsSupportedTypesWithEveryStandardAlgorithm() {
+        assertNaturalOrder(List.of(10, -2, 1, 1), List.of(-2, 1, 1, 10));
+        assertNaturalOrder(List.of(10.25, 2.5, -0.75), List.of(-0.75, 2.5, 10.25));
+        assertNaturalOrder(List.of("2", "10", "ala"), List.of("10", "2", "ala"));
+    }
+
+    private static <T extends Comparable<? super T>> void assertNaturalOrder(List<T> input, List<T> expected) {
+        AlgorithmRegistry<T> registry = AlgorithmRegistry.standard();
+        SortRequest<T> request = new SortRequest<>(List.copyOf(registry.getNames()), input, SortOrder.ASCENDING);
+
+        for (SortResult<T> result : new SortService<>(registry).sort(request)) {
+            assertEquals(expected, result.getData(), result.getAlgorithm());
+        }
+    }
+
+    @Test
     void sortsInDescendingOrder() {
         List<SortResult<Integer>> results = new SortService<>(AlgorithmRegistry.<Integer>standard())
-                .sort(request(List.of("bubble-sort"), SortOrder.DESCENDING), NATURAL);
+                .sort(request(List.of("bubble-sort"), SortOrder.DESCENDING));
 
         assertEquals(List.of(3, 2, 1), results.get(0).getData());
         assertEquals(SortOrder.DESCENDING, results.get(0).getOrder());

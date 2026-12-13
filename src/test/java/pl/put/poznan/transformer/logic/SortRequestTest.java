@@ -3,12 +3,19 @@ package pl.put.poznan.transformer.logic;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class SortRequestTest {
+
+    @Test
+    void rejectsNullDataElements() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new SortRequest<>(List.of("bubble-sort"), Arrays.asList(1, null), SortOrder.ASCENDING));
+    }
 
     @Test
     void rejectsEmptyData() {
