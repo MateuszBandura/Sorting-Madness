@@ -8,8 +8,8 @@ public final class BubbleSort<T> implements SortAlgorithm<T> {
     public static final String NAME = "bubble-sort";
 
     @Override
-    public void sort(List<T> data, Comparator<? super T> comparator) {
-        for (int end = data.size() - 1; end > 0; end--) {
+    public void sort(List<T> data, Comparator<? super T> comparator, SortStepCounter steps) {
+        for (int end = data.size() - 1; end > 0 && steps.tryStep(); end--) {
             boolean swapped = false;
             for (int index = 0; index < end; index++) {
                 if (comparator.compare(data.get(index), data.get(index + 1)) > 0) {

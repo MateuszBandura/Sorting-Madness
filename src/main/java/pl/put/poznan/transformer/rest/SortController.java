@@ -88,6 +88,6 @@ public class SortController {
     public ResponseEntity<Map<String, String>> unreadableRequest(HttpMessageNotReadableException exception) {
         return ResponseEntity.badRequest().body(Map.of("error",
                 "Request body must be JSON like {\"data\": [...], \"algorithms\": [\"bubble-sort\"], "
-                        + "\"order\": \"ASCENDING\" or \"DESCENDING\"} with values of the right type"));
+                        + "\"order\": \"ASCENDING\" or \"DESCENDING\", \"stepLimit\": 0} with values of the right type"));
     }
 }

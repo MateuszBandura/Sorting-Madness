@@ -90,7 +90,9 @@ final class SortConsole {
                 throw new IllegalArgumentException("Wybierz 1 albo 2.");
         }
 
-        SortRequest<T> request = new SortRequest<>(selected, data, order);
+        String limit = ask("Limit kroków na algorytm (Enter lub liczba ≤ 0 oznacza brak limitu)");
+        int stepLimit = limit.isEmpty() ? 0 : Integer.parseInt(limit);
+        SortRequest<T> request = new SortRequest<>(selected, data, order, stepLimit);
         for (SortResult<T> result : new SortService<>(registry).sort(request)) {
             System.out.printf("%s (%.3f ms): %s%n", result.getAlgorithm(), result.getTimeMillis(), result.getData());
         }

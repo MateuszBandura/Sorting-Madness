@@ -21,5 +21,15 @@ public interface SortAlgorithm<T> {
      * @param data       list to sort; its elements are rearranged in place
      * @param comparator order of the elements; the algorithm sorts ascending according to it
      */
-    void sort(List<T> data, Comparator<? super T> comparator);
+    default void sort(List<T> data, Comparator<? super T> comparator) {
+        sort(data, comparator, 0);
+    }
+
+    /** A non-positive limit runs the algorithm to completion. */
+    default void sort(List<T> data, Comparator<? super T> comparator, int stepLimit) {
+        sort(data, comparator, new SortStepCounter(stepLimit));
+    }
+
+    /** Stops at a complete step boundary, preserving every input element. */
+    void sort(List<T> data, Comparator<? super T> comparator, SortStepCounter steps);
 }

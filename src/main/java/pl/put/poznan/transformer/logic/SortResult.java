@@ -4,15 +4,15 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Outcome of running one sorting algorithm: the sorted data together with the algorithm name,
+ * Outcome of running one sorting algorithm: the possibly partially sorted data together with the algorithm name,
  * the sort direction and the measured execution time.
  *
- * @param <T> type of the sorted elements
+ * @param <T> type of the elements after the last step
  */
 public final class SortResult<T> {
     /** Name of the algorithm that produced this result, as registered in {@link AlgorithmRegistry}. */
     private final String algorithm;
-    /** Sorted elements. */
+    /** Elements after sorting or reaching the step limit. */
     private final List<T> data;
     /** Sort direction that was applied. */
     private final SortOrder order;
@@ -23,7 +23,7 @@ public final class SortResult<T> {
      * Creates a result.
      *
      * @param algorithm  name of the algorithm that sorted the data
-     * @param data       sorted elements; copied, so later changes to the list do not affect the result
+     * @param data       elements after the last step; copied, so later changes to the list do not affect the result
      * @param order      sort direction that was applied
      * @param timeMillis execution time of the algorithm in milliseconds
      */

@@ -34,6 +34,31 @@ class SortControllerTest {
     }
 
     @Test
+    void appliesLimitIndependentlyToEachAlgorithm() throws Exception {
+        postJson("/sort/numbers",
+                "{\"data\": [4, 1, 3, 2], \"algorithms\": [\"bubble-sort\", \"merge-sort\"], \"stepLimit\": 1}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].data", contains(1, 3, 2, 4)))
+                .andExpect(jsonPath("$[1].data", contains(1, 4, 3, 2)));
+    }
+
+    @Test
+    void limitsTextSorting() throws Exception {
+        postJson("/sort/text", "{\"data\": [\"c\", \"b\", \"a\"], \"algorithms\": [\"insertion-sort\"], \"stepLimit\": 1}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].data", contains("b", "c", "a")));
+    }
+
+    @Test
+    void sortsToTheEndWhenLimitIsMissingZeroOrNegative() throws Exception {
+        for (String limit : List.of("", ", \"stepLimit\": 0", ", \"stepLimit\": -5")) {
+            postJson("/sort/numbers", "{\"data\": [4, 1, 3, 2], \"algorithms\": [\"bubble-sort\"]" + limit + "}")
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$[0].data", contains(1, 2, 3, 4)));
+        }
+    }
+
+    @Test
     void listsSixAvailableAlgorithms() throws Exception {
         mvc.perform(get("/sort/algorithms"))
                 .andExpect(status().isOk())
