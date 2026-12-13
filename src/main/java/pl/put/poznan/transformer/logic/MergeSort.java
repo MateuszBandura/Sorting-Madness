@@ -22,14 +22,15 @@ public final class MergeSort<T> implements SortAlgorithm<T> {
      *
      * @param data       list to sort; must support {@link List#set}
      * @param comparator order of the elements
+     * @param steps      step counter for this run
      */
     @Override
-    public void sort(List<T> data, Comparator<? super T> comparator) {
+    public void sort(List<T> data, Comparator<? super T> comparator, SortStepCounter steps) {
         if (data.size() < 2) {
             return;
         }
         List<T> buffer = new ArrayList<>(data);
-        sortRange(data, buffer, 0, data.size(), comparator);
+        sortRange(data, buffer, 0, data.size(), comparator, steps);
     }
 
     /**
@@ -40,15 +41,19 @@ public final class MergeSort<T> implements SortAlgorithm<T> {
      * @param from       first index of the range, inclusive
      * @param to         end of the range, exclusive
      * @param comparator order of the elements
+     * @param steps      shared counter for all merges
      */
-    private void sortRange(List<T> data, List<T> buffer, int from, int to, Comparator<? super T> comparator) {
-        if (to - from < 2) {
+    private void sortRange(List<T> data, List<T> buffer, int from, int to,
+                           Comparator<? super T> comparator, SortStepCounter steps) {
+        if (to - from < 2 || !steps.hasNext()) {
             return;
         }
         int middle = (from + to) >>> 1;
-        sortRange(data, buffer, from, middle, comparator);
-        sortRange(data, buffer, middle, to, comparator);
-        merge(data, buffer, from, middle, to, comparator);
+        sortRange(data, buffer, from, middle, comparator, steps);
+        sortRange(data, buffer, middle, to, comparator, steps);
+        if (steps.tryStep()) {
+            merge(data, buffer, from, middle, to, comparator);
+        }
     }
 
     /**

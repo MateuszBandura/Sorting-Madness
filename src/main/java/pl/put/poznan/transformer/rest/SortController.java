@@ -35,16 +35,18 @@ public class SortController {
     public List<SortResult<BigDecimal>> sortNumbers(
             @RequestBody List<BigDecimal> data,
             @RequestParam(name = "algorithm", defaultValue = "") List<String> algorithms,
-            @RequestParam(name = "order", defaultValue = "ASCENDING") SortOrder order) {
-        return numberSorting.sort(new SortRequest<>(algorithms, data, order));
+            @RequestParam(name = "order", defaultValue = "ASCENDING") SortOrder order,
+            @RequestParam(name = "stepLimit", defaultValue = "0") int stepLimit) {
+        return numberSorting.sort(new SortRequest<>(algorithms, data, order, stepLimit));
     }
 
     @PostMapping("/text")
     public List<SortResult<String>> sortText(
             @RequestBody List<String> data,
             @RequestParam(name = "algorithm", defaultValue = "") List<String> algorithms,
-            @RequestParam(name = "order", defaultValue = "ASCENDING") SortOrder order) {
-        return textSorting.sort(new SortRequest<>(algorithms, data, order));
+            @RequestParam(name = "order", defaultValue = "ASCENDING") SortOrder order,
+            @RequestParam(name = "stepLimit", defaultValue = "0") int stepLimit) {
+        return textSorting.sort(new SortRequest<>(algorithms, data, order, stepLimit));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

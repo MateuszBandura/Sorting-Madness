@@ -9,7 +9,7 @@ public final class HeapSort<T> implements SortAlgorithm<T> {
     public static final String NAME = "heap-sort";
 
     @Override
-    public void sort(List<T> data, Comparator<? super T> comparator) {
+    public void sort(List<T> data, Comparator<? super T> comparator, SortStepCounter steps) {
         Objects.requireNonNull(data, "data");
         Objects.requireNonNull(comparator, "comparator");
         int n = data.size();
@@ -17,11 +17,11 @@ public final class HeapSort<T> implements SortAlgorithm<T> {
             return;
         }
 
-        for (int i = n / 2 - 1; i >= 0; i--) {
+        for (int i = n / 2 - 1; i >= 0 && steps.tryStep(); i--) {
             heapify(data, n, i, comparator);
         }
 
-        for (int end = n - 1; end > 0; end--) {
+        for (int end = n - 1; end > 0 && steps.tryStep(); end--) {
             Collections.swap(data, 0, end);
             heapify(data, end, 0, comparator);
         }

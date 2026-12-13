@@ -21,10 +21,11 @@ public final class InsertionSort<T> implements SortAlgorithm<T> {
      *
      * @param data       list to sort; must support {@link List#set}
      * @param comparator order of the elements
+     * @param steps      step counter for this run
      */
     @Override
-    public void sort(List<T> data, Comparator<? super T> comparator) {
-        for (int next = 1; next < data.size(); next++) {
+    public void sort(List<T> data, Comparator<? super T> comparator, SortStepCounter steps) {
+        for (int next = 1; next < data.size() && steps.tryStep(); next++) {
             T element = data.get(next);
             int position = next;
             while (position > 0 && comparator.compare(data.get(position - 1), element) > 0) {

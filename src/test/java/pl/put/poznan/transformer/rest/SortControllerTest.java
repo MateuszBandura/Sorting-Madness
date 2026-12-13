@@ -24,6 +24,27 @@ class SortControllerTest {
     private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new SortController()).build();
 
     @Test
+    void appliesLimitIndependentlyToEachAlgorithm() throws Exception {
+        mvc.perform(post("/sort/numbers")
+                        .param("algorithm", "bubble-sort,merge-sort")
+                        .param("stepLimit", "1")
+                        .contentType(MediaType.APPLICATION_JSON).content("[4,1,3,2]"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].data", contains(1, 3, 2, 4)))
+                .andExpect(jsonPath("$[1].data", contains(1, 4, 3, 2)));
+    }
+
+    @Test
+    void limitsTextSorting() throws Exception {
+        mvc.perform(post("/sort/text")
+                        .param("algorithm", "insertion-sort")
+                        .param("stepLimit", "1")
+                        .contentType(MediaType.APPLICATION_JSON).content("[\"c\",\"b\",\"a\"]"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].data", contains("b", "c", "a")));
+    }
+
+    @Test
     void listsSixAvailableAlgorithms() throws Exception {
         mvc.perform(get("/sort/algorithms"))
                 .andExpect(status().isOk())

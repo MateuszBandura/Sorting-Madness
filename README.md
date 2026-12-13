@@ -26,6 +26,7 @@ Wybierz typ danych, a następnie numery algorytmów oddzielone przecinkami (np. 
 Każdy algorytm sortuje własną kopię danych, a wynik pokazuje czas jego wykonania w milisekundach.
 Wpisz wartości oddzielone przecinkami, np. `10, 2, 2, -1` lub `kot, ala, kot`.
 Użyj kropki w liczbach dziesiętnych. Naciśnij Enter przy wyborze kierunku, aby sortować rosnąco.
+Następnie wpisz limit kroków lub naciśnij Enter, żeby sortować do końca.
 Po wyświetleniu wyniku możesz sortować kolejne dane lub wybrać `0`, aby wyjść.
 
 ## Sortowanie przez REST
@@ -69,9 +70,37 @@ Odpowiedź to lista z jednym wynikiem na każdy wybrany algorytm, w kolejności 
 ]
 ```
 
-`data` to posortowana lista, a `timeMillis` to czas sortowania w milisekundach, mierzony po
+`data` to stan listy po zakończeniu obliczeń, a `timeMillis` to czas sortowania w milisekundach, mierzony po
 skopiowaniu danych dla danego algorytmu. Domyślny kierunek to `ASCENDING`.
 Pusty zbiór danych, brak wyboru, nieznany algorytm albo algorytm wybrany dwa razy
 zwracają HTTP 400 z polem `error`.
 
 Testy uruchomisz poleceniem `mvn test`.
+
+## Limit kroków
+
+W konsoli podaj limit po wyborze kierunku. W REST oba endpointy sortowania
+przyjmują opcjonalny parametr całkowity `stepLimit`. Brak limitu, zero i liczby
+ujemne oznaczają pełne sortowanie. Każdy algorytm ma własny licznik i kończy
+pracę po osiągnięciu limitu lub po wykonaniu wszystkich kroków.
+
+| Algorytm | Jeden krok |
+| --- | --- |
+| Bubble Sort | Pełne przejście po nieposortowanej części listy |
+| Selection Sort | Wybór kolejnego elementu i ustawienie go na właściwej pozycji |
+| Insertion Sort | Wstawienie jednego elementu do posortowanego prefiksu |
+| Quick Sort | Pełny podział jednego zakresu na elementy mniejsze, równe i większe względem pivota według komparatora |
+| Merge Sort | Pełne scalenie dwóch posortowanych zakresów |
+| Heap Sort | Przy budowie kopca jedno wywołanie `heapify` dla węzła wewnętrznego, później przeniesienie korzenia na koniec i naprawa kopca |
+
+Krok liczy się również wtedy, gdy kolejność elementów się nie zmieniła.
+Wszystkie wywołania rekurencyjne danego sortowania współdzielą licznik.
+Liczba porównań w jednym kroku zależy od algorytmu i danych.
+
+```bash
+curl -fsS -H 'Content-Type: application/json' \
+  -d '[4,1,3,2]' \
+  'http://localhost:8080/sort/numbers?algorithm=bubble-sort,merge-sort&stepLimit=1'
+```
+
+Po jednym kroku Bubble Sort zwróci `[1,3,2,4]`, a Merge Sort `[1,4,3,2]`.

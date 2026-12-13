@@ -20,6 +20,11 @@ public final class SortRequest<T> {
     private final List<T> data;
     /** Requested sort direction, applied to every algorithm. */
     private final SortOrder order;
+    private final int stepLimit;
+
+    public SortRequest(List<String> algorithms, List<T> data, SortOrder order) {
+        this(algorithms, data, order, 0);
+    }
 
     /**
      * Creates a validated request.
@@ -27,11 +32,13 @@ public final class SortRequest<T> {
      * @param algorithms names of the algorithms to run: at least one, none blank, none repeated
      * @param data       elements to sort; must not be empty
      * @param order      sort direction
+     * @param stepLimit  maximum steps per algorithm, unlimited if non-positive
      * @throws IllegalArgumentException if no algorithm is selected, a name is blank or repeated,
      *                                  or the data is empty or contains {@code null}
      * @throws NullPointerException     if an argument or an algorithm name is {@code null}
      */
-    public SortRequest(List<String> algorithms, List<T> data, SortOrder order) {
+    public SortRequest(List<String> algorithms, List<T> data, SortOrder order, int stepLimit) {
+        this.stepLimit = stepLimit;
         this.algorithms = List.copyOf(algorithms);
         if (data.stream().anyMatch(Objects::isNull)) {
             throw new IllegalArgumentException("Data must not contain null elements");
@@ -62,6 +69,10 @@ public final class SortRequest<T> {
 
     public List<T> getData() {
         return data;
+    }
+
+    public int getStepLimit() {
+        return stepLimit;
     }
 
     public SortOrder getOrder() {

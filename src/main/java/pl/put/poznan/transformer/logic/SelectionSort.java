@@ -22,10 +22,11 @@ public final class SelectionSort<T> implements SortAlgorithm<T> {
      *
      * @param data       list to sort; must support {@link List#set}
      * @param comparator order of the elements
+     * @param steps      step counter for this run
      */
     @Override
-    public void sort(List<T> data, Comparator<? super T> comparator) {
-        for (int start = 0; start < data.size() - 1; start++) {
+    public void sort(List<T> data, Comparator<? super T> comparator, SortStepCounter steps) {
+        for (int start = 0; start < data.size() - 1 && steps.tryStep(); start++) {
             int smallest = start;
             for (int index = start + 1; index < data.size(); index++) {
                 if (comparator.compare(data.get(index), data.get(smallest)) < 0) {
