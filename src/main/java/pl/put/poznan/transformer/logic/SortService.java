@@ -73,8 +73,9 @@ public final class SortService<T extends Comparable<? super T>> {
         List<SortResult<T>> results = new ArrayList<>();
         for (int index = 0; index < algorithms.size(); index++) {
             List<T> data = new ArrayList<>(request.getData());
+            SortStepCounter steps = new SortStepCounter(request.getStepLimit());
             long start = nanoTime.getAsLong();
-            algorithms.get(index).sort(data, ordered);
+            algorithms.get(index).sort(data, ordered, steps);
             double timeMillis = (nanoTime.getAsLong() - start) / NANOS_PER_MILLI;
             results.add(new SortResult<>(names.get(index), data, request.getOrder(), timeMillis));
         }

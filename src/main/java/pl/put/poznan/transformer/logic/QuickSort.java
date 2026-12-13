@@ -9,17 +9,18 @@ public final class QuickSort<T> implements SortAlgorithm<T> {
     public static final String NAME = "quick-sort";
 
     @Override
-    public void sort(List<T> data, Comparator<? super T> comparator) {
+    public void sort(List<T> data, Comparator<? super T> comparator, SortStepCounter steps) {
         Objects.requireNonNull(data, "data");
         Objects.requireNonNull(comparator, "comparator");
         if (data.size() < 2) {
             return;
         }
-        quickSort(data, 0, data.size() - 1, comparator);
+        quickSort(data, 0, data.size() - 1, comparator, steps);
     }
 
-    private void quickSort(List<T> data, int low, int high, Comparator<? super T> comparator) {
-        while (low < high) {
+    private void quickSort(List<T> data, int low, int high,
+                           Comparator<? super T> comparator, SortStepCounter steps) {
+        while (low < high && steps.tryStep()) {
             T pivot = data.get(low + (high - low) / 2);
             int equalStart = low;
             int current = low;
@@ -41,10 +42,10 @@ public final class QuickSort<T> implements SortAlgorithm<T> {
 
             // Recurse on the smaller partition to keep stack usage logarithmic.
             if (equalStart - low < high - equalEnd) {
-                quickSort(data, low, equalStart - 1, comparator);
+                quickSort(data, low, equalStart - 1, comparator, steps);
                 low = equalEnd + 1;
             } else {
-                quickSort(data, equalEnd + 1, high, comparator);
+                quickSort(data, equalEnd + 1, high, comparator, steps);
                 high = equalStart - 1;
             }
         }

@@ -18,9 +18,9 @@ class SortServiceTest {
         final List<List<Integer>> inputs = new ArrayList<>();
 
         @Override
-        public void sort(List<Integer> data, Comparator<? super Integer> comparator) {
+        public void sort(List<Integer> data, Comparator<? super Integer> comparator, SortStepCounter steps) {
             inputs.add(List.copyOf(data));
-            new BubbleSort<Integer>().sort(data, comparator);
+            new BubbleSort<Integer>().sort(data, comparator, steps);
         }
     }
 
