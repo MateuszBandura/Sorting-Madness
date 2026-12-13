@@ -34,16 +34,16 @@ public class SortController {
     @PostMapping("/numbers")
     public List<SortResult<BigDecimal>> sortNumbers(
             @RequestBody List<BigDecimal> data,
-            @RequestParam("algorithm") List<String> algorithms,
-            @RequestParam(defaultValue = "ASCENDING") SortOrder order) {
+            @RequestParam(name = "algorithm", defaultValue = "") List<String> algorithms,
+            @RequestParam(name = "order", defaultValue = "ASCENDING") SortOrder order) {
         return numberSorting.sort(new SortRequest<>(algorithms, data, order));
     }
 
     @PostMapping("/text")
     public List<SortResult<String>> sortText(
             @RequestBody List<String> data,
-            @RequestParam("algorithm") List<String> algorithms,
-            @RequestParam(defaultValue = "ASCENDING") SortOrder order) {
+            @RequestParam(name = "algorithm", defaultValue = "") List<String> algorithms,
+            @RequestParam(name = "order", defaultValue = "ASCENDING") SortOrder order) {
         return textSorting.sort(new SortRequest<>(algorithms, data, order));
     }
 
