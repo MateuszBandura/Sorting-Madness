@@ -15,10 +15,8 @@ import pl.put.poznan.transformer.logic.SortResult;
 import pl.put.poznan.transformer.logic.SortService;
 
 import java.math.BigDecimal;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 
 @RestController
@@ -38,7 +36,7 @@ public class SortController {
             @RequestBody List<BigDecimal> data,
             @RequestParam("algorithm") List<String> algorithms,
             @RequestParam(defaultValue = "ASCENDING") SortOrder order) {
-        return numberSorting.sort(createRequest(data, algorithms, order), Comparator.naturalOrder());
+        return numberSorting.sort(new SortRequest<>(algorithms, data, order));
     }
 
     @PostMapping("/text")
@@ -46,18 +44,11 @@ public class SortController {
             @RequestBody List<String> data,
             @RequestParam("algorithm") List<String> algorithms,
             @RequestParam(defaultValue = "ASCENDING") SortOrder order) {
-        return textSorting.sort(createRequest(data, algorithms, order), Comparator.naturalOrder());
+        return textSorting.sort(new SortRequest<>(algorithms, data, order));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> invalidRequest(IllegalArgumentException exception) {
         return ResponseEntity.badRequest().body(Map.of("error", exception.getMessage()));
-    }
-
-    private <T> SortRequest<T> createRequest(List<T> data, List<String> algorithms, SortOrder order) {
-        if (data.stream().anyMatch(Objects::isNull)) {
-            throw new IllegalArgumentException("Data must not contain null elements");
-        }
-        return new SortRequest<>(algorithms, data, order);
     }
 }

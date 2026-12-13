@@ -15,7 +15,7 @@ import java.util.function.LongSupplier;
  *
  * @param <T> type of the elements to sort
  */
-public final class SortService<T> {
+public final class SortService<T extends Comparable<? super T>> {
     private static final double NANOS_PER_MILLI = 1_000_000.0;
 
     /** Source of the available algorithms. */
@@ -41,6 +41,16 @@ public final class SortService<T> {
     public SortService(AlgorithmRegistry<T> registry, LongSupplier nanoTime) {
         this.registry = Objects.requireNonNull(registry, "registry");
         this.nanoTime = Objects.requireNonNull(nanoTime, "nanoTime");
+    }
+
+    /**
+     * Sorts the request using the elements' natural order in the requested direction.
+     *
+     * @param request algorithms, data and sort direction
+     * @return one result per selected algorithm, in the order the algorithms were requested
+     */
+    public List<SortResult<T>> sort(SortRequest<T> request) {
+        return sort(request, Comparator.naturalOrder());
     }
 
     /**
