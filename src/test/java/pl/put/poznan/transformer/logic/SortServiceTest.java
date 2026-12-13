@@ -1,7 +1,5 @@
 package pl.put.poznan.transformer.logic;
 
-import org.junit.jupiter.api.Test;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -10,6 +8,7 @@ import java.util.stream.LongStream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 class SortServiceTest {
     private static final Comparator<Integer> NATURAL = Comparator.naturalOrder();
@@ -94,12 +93,15 @@ class SortServiceTest {
     }
 
     @Test
-    void sortsInDescendingOrder() {
-        List<SortResult<Integer>> results = new SortService<>(AlgorithmRegistry.<Integer>standard())
-                .sort(request(List.of("bubble-sort"), SortOrder.DESCENDING));
-
-        assertEquals(List.of(3, 2, 1), results.get(0).getData());
-        assertEquals(SortOrder.DESCENDING, results.get(0).getOrder());
+    void sortsInDescendingOrderWithEveryStandardAlgorithm() {
+        AlgorithmRegistry<Integer> registry = AlgorithmRegistry.standard();
+        SortRequest<Integer> request = new SortRequest<>(
+            List.copyOf(registry.getNames()), List.of(3, 1, 5, 3, -2), SortOrder.DESCENDING);
+        List<SortResult<Integer>> results = new SortService<>(registry).sort(request);
+        for (SortResult<Integer> result : results) {
+            assertEquals( List.of(5, 3, 3, 1, -2), result.getData(), result.getAlgorithm());
+            assertEquals(SortOrder.DESCENDING, result.getOrder());
+        }
     }
 
     @Test
