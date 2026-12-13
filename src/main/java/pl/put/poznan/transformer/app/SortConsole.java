@@ -59,9 +59,13 @@ final class SortConsole {
             System.out.printf("%d. %s%n", index + 1, names.get(index));
         }
 
-        int choice = Integer.parseInt(ask("Wybierz numer algorytmu"));
-        if (choice < 1 || choice > names.size()) {
-            throw new IllegalArgumentException("Nie ma algorytmu o tym numerze.");
+        List<String> selected = new ArrayList<>();
+        for (String number : ask("Wybierz numery algorytmów oddzielone przecinkami, np. 1 albo 1,2").split(",", -1)) {
+            int choice = Integer.parseInt(number.strip());
+            if (choice < 1 || choice > names.size()) {
+                throw new IllegalArgumentException("Nie ma algorytmu o numerze " + choice + ".");
+            }
+            selected.add(names.get(choice - 1));
         }
 
         String values = ask("Podaj dane oddzielone przecinkami (użyj kropki dziesiętnej w liczbach)");
@@ -86,9 +90,10 @@ final class SortConsole {
                 throw new IllegalArgumentException("Wybierz 1 albo 2.");
         }
 
-        SortRequest<T> request = new SortRequest<>(names.get(choice - 1), data, order);
-        SortResult<T> result = new SortService<>(registry).sort(request, Comparator.naturalOrder());
-        System.out.printf("Wynik: %s%n", result.getData());
+        SortRequest<T> request = new SortRequest<>(selected, data, order);
+        for (SortResult<T> result : new SortService<>(registry).sort(request, Comparator.naturalOrder())) {
+            System.out.printf("%s (%.3f ms): %s%n", result.getAlgorithm(), result.getTimeMillis(), result.getData());
+        }
     }
 
     private String ask(String prompt) {

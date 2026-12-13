@@ -22,7 +22,8 @@ mvn compile
 java -cp target/classes pl.put.poznan.transformer.app.SortConsole
 ```
 
-Wybierz typ danych, a następnie numer algorytmu (`1` dla Bubble Sort).
+Wybierz typ danych, a następnie numery algorytmów oddzielone przecinkami (np. `1` albo `1,2`).
+Każdy algorytm sortuje własną kopię danych, a wynik pokazuje czas jego wykonania w milisekundach.
 Wpisz wartości oddzielone przecinkami, np. `10, 2, 2, -1` lub `kot, ala, kot`.
 Użyj kropki w liczbach dziesiętnych. Naciśnij Enter przy wyborze kierunku, aby sortować rosnąco.
 Po wyświetleniu wyniku możesz sortować kolejne dane lub wybrać `0`, aby wyjść.
@@ -41,7 +42,8 @@ W drugim terminalu pobierz nazwy dostępnych algorytmów:
 curl -fsS http://localhost:8080/sort/algorithms
 ```
 
-Wybierz Bubble Sort przez parametr `algorithm=bubble-sort`:
+Wybierz algorytmy parametrem `algorithm`. Kilka algorytmów podaj po przecinku
+(`algorithm=bubble-sort,quick-sort`) albo powtarzając parametr:
 
 ```bash
 curl -fsS -H 'Content-Type: application/json' \
@@ -57,7 +59,14 @@ curl -fsS -H 'Content-Type: application/json' \
   'http://localhost:8080/sort/text?algorithm=bubble-sort&order=DESCENDING'
 ```
 
-W odpowiedzi pole `data` zawiera posortowaną listę. Pozostałe pola
-to nazwa algorytmu i kierunek. Domyślny kierunek to `ASCENDING`.
+Odpowiedź to lista z jednym wynikiem na każdy wybrany algorytm, w kolejności z żądania:
+
+```json
+[{"algorithm":"bubble-sort","data":[10,2,2,-1],"order":"DESCENDING","timeMillis":0.042}]
+```
+
+`data` to posortowana lista, a `timeMillis` to czas sortowania w milisekundach.
+Domyślny kierunek to `ASCENDING`. Pusty zbiór danych, nieznany algorytm albo algorytm
+wybrany dwa razy zwracają HTTP 400 z polem `error`.
 
 Testy uruchomisz poleceniem `mvn test`.
