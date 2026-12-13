@@ -15,7 +15,7 @@ import java.util.List;
 public interface SortAlgorithm<T> {
 
     /**
-     * Sorts the list in place using the given comparator. The list must support
+     * Sorts the list in place to completion using the given comparator. The list must support
      * replacing its elements.
      *
      * @param data       list to sort; its elements are rearranged in place
@@ -25,11 +25,26 @@ public interface SortAlgorithm<T> {
         sort(data, comparator, 0);
     }
 
-    /** A non-positive limit runs the algorithm to completion. */
+    /**
+     * Sorts the list in place for at most the specified number of algorithm steps.
+     * Each call starts with a fresh step counter.
+     *
+     * @param data list whose elements can be rearranged in place
+     * @param comparator ordering to apply to the elements
+     * @param stepLimit maximum number of complete steps, or a non-positive value for no limit
+     */
     default void sort(List<T> data, Comparator<? super T> comparator, int stepLimit) {
         sort(data, comparator, new SortStepCounter(stepLimit));
     }
 
-    /** Stops at a complete step boundary, preserving every input element. */
+    /**
+     * Sorts the list in place until sorting finishes or the counter runs out of steps.
+     * Implementations reserve each step with {@link SortStepCounter#tryStep()} and
+     * finish it before stopping, so even a partial result retains every input element.
+     *
+     * @param data list whose elements can be rearranged in place
+     * @param comparator ordering to apply to the elements
+     * @param steps counter shared by all recursive calls during this sort
+     */
     void sort(List<T> data, Comparator<? super T> comparator, SortStepCounter steps);
 }
