@@ -1,27 +1,52 @@
 package pl.put.poznan.transformer.logic;
 
 import java.util.List;
+import java.util.Objects;
 
+/**
+ * Outcome of running one sorting algorithm: the sorted data together with the algorithm name,
+ * the sort direction and the measured execution time.
+ *
+ * @param <T> type of the sorted elements
+ */
 public final class SortResult<T> {
-    private final List<T> data;
+    /** Name of the algorithm that produced this result, as registered in {@link AlgorithmRegistry}. */
     private final String algorithm;
+    /** Sorted elements. */
+    private final List<T> data;
+    /** Sort direction that was applied. */
     private final SortOrder order;
+    /** Time the algorithm spent sorting, in milliseconds with a fractional part. */
+    private final double timeMillis;
 
-    public SortResult(List<T> data, SortRequest<T> request) {
+    /**
+     * Creates a result.
+     *
+     * @param algorithm  name of the algorithm that sorted the data
+     * @param data       sorted elements; copied, so later changes to the list do not affect the result
+     * @param order      sort direction that was applied
+     * @param timeMillis execution time of the algorithm in milliseconds
+     */
+    public SortResult(String algorithm, List<T> data, SortOrder order, double timeMillis) {
+        this.algorithm = Objects.requireNonNull(algorithm, "algorithm");
         this.data = List.copyOf(data);
-        this.algorithm = request.getAlgorithm();
-        this.order = request.getOrder();
-    }
-
-    public List<T> getData() {
-        return data;
+        this.order = Objects.requireNonNull(order, "order");
+        this.timeMillis = timeMillis;
     }
 
     public String getAlgorithm() {
         return algorithm;
     }
 
+    public List<T> getData() {
+        return data;
+    }
+
     public SortOrder getOrder() {
         return order;
+    }
+
+    public double getTimeMillis() {
+        return timeMillis;
     }
 }

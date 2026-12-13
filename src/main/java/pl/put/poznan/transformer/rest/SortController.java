@@ -34,19 +34,19 @@ public class SortController {
     }
 
     @PostMapping("/numbers")
-    public SortResult<BigDecimal> sortNumbers(
+    public List<SortResult<BigDecimal>> sortNumbers(
             @RequestBody List<BigDecimal> data,
-            @RequestParam String algorithm,
+            @RequestParam("algorithm") List<String> algorithms,
             @RequestParam(defaultValue = "ASCENDING") SortOrder order) {
-        return numberSorting.sort(createRequest(data, algorithm, order), Comparator.naturalOrder());
+        return numberSorting.sort(createRequest(data, algorithms, order), Comparator.naturalOrder());
     }
 
     @PostMapping("/text")
-    public SortResult<String> sortText(
+    public List<SortResult<String>> sortText(
             @RequestBody List<String> data,
-            @RequestParam String algorithm,
+            @RequestParam("algorithm") List<String> algorithms,
             @RequestParam(defaultValue = "ASCENDING") SortOrder order) {
-        return textSorting.sort(createRequest(data, algorithm, order), Comparator.naturalOrder());
+        return textSorting.sort(createRequest(data, algorithms, order), Comparator.naturalOrder());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
@@ -54,10 +54,10 @@ public class SortController {
         return ResponseEntity.badRequest().body(Map.of("error", exception.getMessage()));
     }
 
-    private <T> SortRequest<T> createRequest(List<T> data, String algorithm, SortOrder order) {
+    private <T> SortRequest<T> createRequest(List<T> data, List<String> algorithms, SortOrder order) {
         if (data.stream().anyMatch(Objects::isNull)) {
             throw new IllegalArgumentException("Data must not contain null elements");
         }
-        return new SortRequest<>(algorithm, data, order);
+        return new SortRequest<>(algorithms, data, order);
     }
 }
