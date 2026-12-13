@@ -14,6 +14,8 @@ public final class AlgorithmRegistry<T> {
         registry.register(SelectionSort.NAME, new SelectionSort<>());
         registry.register(InsertionSort.NAME, new InsertionSort<>());
         registry.register(MergeSort.NAME, new MergeSort<>());
+        registry.register(QuickSort.NAME, new QuickSort<>());
+        registry.register(HeapSort.NAME, new HeapSort<>());
         return registry;
     }
 
