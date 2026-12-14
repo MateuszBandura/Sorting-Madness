@@ -1,5 +1,8 @@
 package pl.put.poznan.transformer.logic;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -16,6 +19,8 @@ import java.util.function.LongSupplier;
  * @param <T> type of the elements to sort
  */
 public final class SortService<T extends Comparable<? super T>> {
+    private static final Logger logger = LoggerFactory.getLogger(SortService.class);
+
     /** Divisor for converting elapsed nanoseconds to milliseconds. */
     private static final double NANOS_PER_MILLI = 1_000_000.0;
 
@@ -69,6 +74,9 @@ public final class SortService<T extends Comparable<? super T>> {
      */
     public List<SortResult<T>> sort(SortRequest<T> request, Comparator<? super T> comparator) {
         List<String> names = request.getAlgorithms();
+        logger.info("Executing sort request: algorithms={}, dataSize={}, order={}, stepLimit={}",
+                names, request.getData().size(), request.getOrder(), request.getStepLimit());
+
         List<SortAlgorithm<T>> algorithms = new ArrayList<>();
         for (String name : names) {
             algorithms.add(registry.get(name));
@@ -77,12 +85,16 @@ public final class SortService<T extends Comparable<? super T>> {
         Comparator<? super T> ordered = request.getOrder().applyTo(comparator);
         List<SortResult<T>> results = new ArrayList<>();
         for (int index = 0; index < algorithms.size(); index++) {
+            String algorithmName = names.get(index);
             List<T> data = new ArrayList<>(request.getData());
             SortStepCounter steps = new SortStepCounter(request.getStepLimit());
             long start = nanoTime.getAsLong();
             algorithms.get(index).sort(data, ordered, steps);
             double timeMillis = (nanoTime.getAsLong() - start) / NANOS_PER_MILLI;
-            results.add(new SortResult<>(names.get(index), data, request.getOrder(), timeMillis));
+
+            logger.debug("Finished sorting: algorithm={}, dataSize={}, timeMillis={}",
+                    algorithmName, data.size(), timeMillis);
+            results.add(new SortResult<>(algorithmName, data, request.getOrder(), timeMillis));
         }
         return List.copyOf(results);
     }
