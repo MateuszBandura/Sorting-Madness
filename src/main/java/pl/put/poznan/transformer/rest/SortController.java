@@ -1,5 +1,7 @@
 package pl.put.poznan.transformer.rest;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -28,6 +30,8 @@ import java.util.Set;
 @RestController
 @RequestMapping("/sort")
 public class SortController {
+    private static final Logger logger = LoggerFactory.getLogger(SortController.class);
+
     /** Algorithms for numbers; also the source of the algorithm names listed by the API. */
     private final AlgorithmRegistry<BigDecimal> numberAlgorithms = AlgorithmRegistry.standard();
     /** Runs and times the algorithms on numbers. */
@@ -53,6 +57,11 @@ public class SortController {
      */
     @PostMapping("/numbers")
     public List<SortResult<BigDecimal>> sortNumbers(@RequestBody SortRequestBody<BigDecimal> body) {
+        logger.info("Received POST /sort/numbers request: algorithms={}, elements={}, order={}, stepLimit={}",
+                body.getAlgorithms(),
+                body.getData() == null ? 0 : body.getData().size(),
+                body.getOrder(),
+                body.getStepLimit());
         return numberSorting.sort(body.toSortRequest());
     }
 
@@ -64,6 +73,11 @@ public class SortController {
      */
     @PostMapping("/text")
     public List<SortResult<String>> sortText(@RequestBody SortRequestBody<String> body) {
+        logger.info("Received POST /sort/text request: algorithms={}, elements={}, order={}, stepLimit={}",
+                body.getAlgorithms(),
+                body.getData() == null ? 0 : body.getData().size(),
+                body.getOrder(),
+                body.getStepLimit());
         return textSorting.sort(body.toSortRequest());
     }
 
