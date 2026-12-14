@@ -12,8 +12,10 @@
     </parent>
 
     <groupId>pl.put.poznan</groupId>
-    <artifactId>io-project-architecture</artifactId>
-    <version>0.1</version>
+    <artifactId>sorting-madness</artifactId>
+    <version>1.0.0</version>
+    <name>Sorting Madness</name>
+    <description>Sortowanie zbiorów danych różnymi algorytmami z porównaniem czasu ich wykonania, dostępne przez REST API i konsolę.</description>
 
 	<properties>
         <java.version>11</java.version>
