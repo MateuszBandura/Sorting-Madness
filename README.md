@@ -26,6 +26,9 @@ mvn package
 Otwórz `target/site/apidocs/index.html`. Dokumentacja z buildów na GitHubie jest dostępna
 jako artefakt `javadoc` w zakładce *Actions*.
 
+Diagram klas UML przedstawiający architekturę aplikacji znajduje się w pliku
+[docs/class-diagram.md](docs/class-diagram.md).
+
 ## Sortowanie w terminalu
 
 ```bash
