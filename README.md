@@ -1,6 +1,27 @@
 # Sorting Madness
 
-Aplikacja umożliwiająca sortowanie zbiorów danych za pomocą różnych algorytmów.
+Aplikacja służąca do sortowania zbiorów danych różnymi algorytmami. Pomaga ocenić, która metoda
+najlepiej sprawdzi się w konkretnym przypadku, i oczywiście porządkuje dane. Liczby są sortowane
+według wartości, a teksty leksykograficznie.
+
+Projekt realizujemy w czteroosobowym zespole metodą Scrum w ramach zajęć.
+Backlog produktu i sprintów prowadzimy w zakładce
+[Issues](https://github.com/MateuszBandura/Sorting-Madness/issues).
+Zasady oceny sprintów i Definition of Done opisuje
+[arkusz punktowania sprintów](https://docs.google.com/spreadsheets/d/e/2PACX-1vTn6j3M8pmGEzrsQk8mXse7lVHUdhYWkfxbkQiYI23rBtwM4N3bWw0qtupW-gesfCkcYasnZ-eEXl-F/pubhtml).
+
+## Wymagania i stan realizacji
+
+- Co najmniej 6 metod sortowania. Gotowe: Bubble Sort, Selection Sort, Insertion Sort,
+  Merge Sort, Quick Sort i Heap Sort.
+- Porównanie algorytmów: w jednym żądaniu można wybrać kilka algorytmów, a wynik każdego
+  zawiera czas wykonania w milisekundach.
+- Sortowanie rosnące i malejące oraz opcjonalny limit kroków, po którym algorytm zwraca
+  częściowo posortowane dane.
+- Zdalne API (REST, JSON), dzięki któremu aplikację można zintegrować z istniejącymi
+  narzędziami. Gotowe.
+- Interfejs graficzny (GUI). Planowany w kolejnych sprintach. Do tego czasu interaktywną
+  obsługę zapewnia konsola.
 
 ## Technologie
 
@@ -13,6 +34,13 @@ Aplikacja umożliwiająca sortowanie zbiorów danych za pomocą różnych algory
 
 ```bash
 mvn clean compile
+```
+
+Pełny build z testami tworzy wykonywalny plik jar z serwerem REST:
+
+```bash
+mvn package
+java -jar target/sorting-madness-1.0.0.jar
 ```
 
 ## Dokumentacja kodu
