@@ -70,7 +70,7 @@ class SortServiceTest {
         registry.register("first", first);
         registry.register("second", second);
 
-        new SortService<>(registry).sort(request(List.of("first", "second"), SortOrder.ASCENDING));
+        new SortService<>(registry).sort(request(List.of("first", "second"), SortOrder.ASCENDING), NATURAL);
 
         assertEquals(List.of(List.of(3, 1, 2)), first.inputs);
         assertEquals(List.of(List.of(3, 1, 2)), second.inputs);
@@ -87,7 +87,7 @@ class SortServiceTest {
         AlgorithmRegistry<T> registry = AlgorithmRegistry.standard();
         SortRequest<T> request = new SortRequest<>(List.copyOf(registry.getNames()), input, SortOrder.ASCENDING);
 
-        for (SortResult<T> result : new SortService<>(registry).sort(request)) {
+        for (SortResult<T> result : new SortService<>(registry).sort(request, Comparator.naturalOrder())) {
             assertEquals(expected, result.getData(), result.getAlgorithm());
         }
     }
@@ -97,7 +97,7 @@ class SortServiceTest {
         AlgorithmRegistry<Integer> registry = AlgorithmRegistry.standard();
         SortRequest<Integer> request = new SortRequest<>(
             List.copyOf(registry.getNames()), List.of(3, 1, 5, 3, -2), SortOrder.DESCENDING);
-        List<SortResult<Integer>> results = new SortService<>(registry).sort(request);
+        List<SortResult<Integer>> results = new SortService<>(registry).sort(request, NATURAL);
         for (SortResult<Integer> result : results) {
             assertEquals( List.of(5, 3, 3, 1, -2), result.getData(), result.getAlgorithm());
             assertEquals(SortOrder.DESCENDING, result.getOrder());
