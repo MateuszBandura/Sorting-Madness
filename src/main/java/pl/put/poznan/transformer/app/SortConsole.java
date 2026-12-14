@@ -1,11 +1,5 @@
 package pl.put.poznan.transformer.app;
 
-import pl.put.poznan.transformer.logic.AlgorithmRegistry;
-import pl.put.poznan.transformer.logic.SortOrder;
-import pl.put.poznan.transformer.logic.SortRequest;
-import pl.put.poznan.transformer.logic.SortResult;
-import pl.put.poznan.transformer.logic.SortService;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -13,6 +7,12 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 import java.util.function.Function;
+
+import pl.put.poznan.transformer.logic.AlgorithmRegistry;
+import pl.put.poznan.transformer.logic.SortOrder;
+import pl.put.poznan.transformer.logic.SortRequest;
+import pl.put.poznan.transformer.logic.SortResult;
+import pl.put.poznan.transformer.logic.SortService;
 
 final class SortConsole {
     private final Scanner input = new Scanner(System.in);
@@ -93,7 +93,8 @@ final class SortConsole {
         String limit = ask("Limit kroków na algorytm (Enter lub liczba ≤ 0 oznacza brak limitu)");
         int stepLimit = limit.isEmpty() ? 0 : Integer.parseInt(limit);
         SortRequest<T> request = new SortRequest<>(selected, data, order, stepLimit);
-        for (SortResult<T> result : new SortService<>(registry).sort(request)) {
+        SortService<T> sortingService = new SortService<>(registry);
+        for (SortResult<T> result : sortingService.sort(request, Comparator.naturalOrder())) {
             System.out.printf("%s (%.3f ms): %s%n", result.getAlgorithm(), result.getTimeMillis(), result.getData());
         }
     }

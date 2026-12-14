@@ -1,5 +1,11 @@
 package pl.put.poznan.transformer.rest;
 
+import java.math.BigDecimal;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -8,14 +14,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
 import pl.put.poznan.transformer.logic.AlgorithmRegistry;
 import pl.put.poznan.transformer.logic.SortResult;
 import pl.put.poznan.transformer.logic.SortService;
-
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /**
  * REST API for sorting. Requests and responses are JSON.
@@ -53,7 +55,7 @@ public class SortController {
      */
     @PostMapping("/numbers")
     public List<SortResult<BigDecimal>> sortNumbers(@RequestBody SortRequestBody<BigDecimal> body) {
-        return numberSorting.sort(body.toSortRequest());
+        return numberSorting.sort(body.toSortRequest(), Comparator.naturalOrder());
     }
 
     /**
@@ -64,7 +66,7 @@ public class SortController {
      */
     @PostMapping("/text")
     public List<SortResult<String>> sortText(@RequestBody SortRequestBody<String> body) {
-        return textSorting.sort(body.toSortRequest());
+        return textSorting.sort(body.toSortRequest(),  Comparator.naturalOrder());
     }
 
     /**

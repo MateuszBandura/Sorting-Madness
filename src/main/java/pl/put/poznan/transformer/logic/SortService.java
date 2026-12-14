@@ -15,7 +15,7 @@ import java.util.function.LongSupplier;
  *
  * @param <T> type of the elements to sort
  */
-public final class SortService<T extends Comparable<? super T>> {
+public final class SortService<T> {
     /** Divisor for converting elapsed nanoseconds to milliseconds. */
     private static final double NANOS_PER_MILLI = 1_000_000.0;
 
@@ -46,43 +46,36 @@ public final class SortService<T extends Comparable<? super T>> {
         this.nanoTime = Objects.requireNonNull(nanoTime, "nanoTime");
     }
 
+    
     /**
-     * Sorts the request using the elements' natural order in the requested direction.
+     * Sorts the request's data with every selected algorithm.
+     * Each algorithm receives its own copy of the original data.
      *
-     * @param request algorithms, input data, sort direction and per-algorithm step limit
-     * @return an unmodifiable list of results in the requested algorithm order
-     * @throws IllegalArgumentException if any selected algorithm is unknown
-     */
-    public List<SortResult<T>> sort(SortRequest<T> request) {
-        return sort(request, Comparator.naturalOrder());
-    }
-
-    /**
-     * Sorts the request's data with every selected algorithm. Each algorithm gets its own copy of
-     * the original data and its own step counter. A result may be partially sorted when the
-     * step limit is reached. The measured time excludes copying the data and creating the result.
-     *
-     * @param request    algorithms, input data, sort direction and per-algorithm step limit
-     * @param comparator ascending order of the elements; reversed for {@link SortOrder#DESCENDING}
-     * @return an unmodifiable list of results in the requested algorithm order
-     * @throws IllegalArgumentException if any selected algorithm is unknown; in that case no algorithm runs
+     * @param request sorting request
+     * @param comparator comparator defining the natural ascending order
+     * @return results in the requested algorithm order
      */
     public List<SortResult<T>> sort(SortRequest<T> request, Comparator<? super T> comparator) {
+        Objects.requireNonNull(request, "request");
+        Objects.requireNonNull(comparator, "comparator");
+
         List<String> names = request.getAlgorithms();
         List<SortAlgorithm<T>> algorithms = new ArrayList<>();
         for (String name : names) {
             algorithms.add(registry.get(name));
         }
-
-        Comparator<? super T> ordered = request.getOrder().applyTo(comparator);
+        Comparator<? super T> ordered =
+                request.getOrder().applyTo(comparator);
         List<SortResult<T>> results = new ArrayList<>();
+
         for (int index = 0; index < algorithms.size(); index++) {
             List<T> data = new ArrayList<>(request.getData());
+
             SortStepCounter steps = new SortStepCounter(request.getStepLimit());
             long start = nanoTime.getAsLong();
             algorithms.get(index).sort(data, ordered, steps);
-            double timeMillis = (nanoTime.getAsLong() - start) / NANOS_PER_MILLI;
-            results.add(new SortResult<>(names.get(index), data, request.getOrder(), timeMillis));
+            double timeMillis =(nanoTime.getAsLong() - start) / NANOS_PER_MILLI;
+            results.add(new SortResult<>( names.get(index), data, request.getOrder(), timeMillis));
         }
         return List.copyOf(results);
     }
